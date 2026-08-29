@@ -1,0 +1,51 @@
+name: Continuous Deployment to AWS EC2
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Clone the repo into the github actions runner
+      - name: Checkout Source Code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      # Build on the runner machine (4 cores + 16 GB RAM)
+      - name: Build TypeScript
+        run: |
+          cd ./backend
+          npm install
+          npm run build
+
+      # setup .env file on ec2 only once
+      - name: Deploy to EC2 via SSH
+        uses: easingthemes/ssh-deploy@main
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
+          REMOTE_HOST: ${{ secrets.EC2_HOST }}
+          REMOTE_USER: ${{ secrets.EC2_USER }}
+          ARGS: "-rlgoDzvc -i"
+          SOURCE: "./backend/"
+          TARGET: "/home/${{ secrets.EC2_USER }}/metaverse/"
+          # modify accordingly
+          EXCLUDE: "node_modules/, .git/, *.env, *.log"
+          SCRIPT_BEFORE: mkdir -p /home/${{ secrets.EC2_USER }}/metaverse
+
+      - name: Run deploy script on EC2
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          # Manually create .env file on EC2 and add variables
+          script: |
+            chmod +x /home/${{ secrets.EC2_USER }}/metaverse/deploy.sh
+            /home/${{ secrets.EC2_USER }}/metaverse/deploy.sh

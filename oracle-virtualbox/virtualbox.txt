@@ -1,0 +1,85 @@
+// VirtualBox One-time setup
+Resolve failed to enumerate host devices
+    sudo usermod -aG vboxusers $USER
+Install Virtual Box extension pack and check that version is correct
+    https://www.virtualbox.org/wiki/Downloads
+
+
+
+
+// Guest additions
+First, Poweroff your Virtual Machine and go to Advanced Settings –> enable copy and pasting bidirectional. Now, turn on your Ubuntu virtual machine and then install build essentials.
+    sudo apt update
+    sudo apt install build-essential dkms linux-headers-$(uname -r) -y
+Make sure that Devices > Shared clipboard is set to "bidirectional"
+Now, mount the guest additions ISO and then execute the VBoxLinuxAdditions.run file to enable copy and pasting from and to your virtual machine.
+
+
+
+// Disabling KVM from host
+Ubuntu 24.04 LTS by default enables KVM (Kernel-based Virtual Machine) at boot time, which grabs control of your CPU's virtualization features (VT-x or AMD-V). This blocks VirtualBox from working properly. So even though you're not running a virtual machine inside a virtual machine, the Linux host kernel itself is already acting like a hypervisor (via KVM), and that's screw's up VirtualBox. 
+You need to temporarily disable KVM on the host machine to allow VirtualBox to access VT-x.
+    sudo modprobe -r kvm_intel
+    sudo modprobe -r kvm
+In order to disable KVM permanently, follow below steps. Note that if someday you want to switch to KVM/QEMU instead of VirtualBox, you can re-enable KVM in 2 minutes. Open the file /etc/modprobe.d/blacklist-kvm.conf and add the following
+    blacklist kvm
+    blacklist kvm_intel
+Now, update the initramfs
+    sudo update-initramfs -u
+Now, reboot system and then run the following command to check if the kvm is disabled or not
+    lsmod | grep kvm
+If it doesn't show anything, you have successfully disabled KVM and you may proceed starting your Oracle VirtualBox virtual machine
+
+
+
+// Enable port forwarding (If you prefer using NAT)
+After installing the server ISO file, in order to SSH into the virtual machine from the host terminal using NAT: 
+Poweroff the virtual machine and then go in Settings -> Network -> Port forwarding and then add:
+    Protocol – TCP
+    Host port – 2222
+    Guest port – 22 (SSH port of VM)
+Add your ssh key to the ~/.ssh/autorized_keys file of the virtual machine
+Now, start the machine in headless mode and then ssh into the virtual machine using the <username> of the virtual machine
+    ssh -i ~/.ssh/id_ed25519 <username>@localhost -p 2222
+Note that you need to enable SSH inside your VM and that you are just connecting to your virtual machine from your host using a forwarded port.
+    
+    
+    
+    
+
+// Steps to configure a Bridged Adapter
+1. Shut down your Virtual Machine.
+2. In VirtualBox Manager, select the VM and go to Settings > Network.
+3. Adapter 1 > Attached to > Bridged Adapter
+4. Adapter type: `virtio-net`
+4. Select your host machine's network interface (e.g., Wi-Fi or Ethernet) in the "Name:" dropdown.
+5. Click OK and start the VM.
+6. Find the VM's IP address within the guest OS using commands like ip a or ipconfig.
+7. Connect via SSH from your local terminal using ssh <username>@<VM_IP_ADDRESS>
+Using a Bridged Adapter allows your VM to be accessed directly via SSH on port 22 without requiring port forwarding, as it functions as a separate machine on the network. Ensure that the SSH server within your VM is running and properly configured. 
+
+
+
+
+
+// Steps to configure UFW to allow only SSH, HTTP, and HTTPS:
+By default, all your ports are open and easily accessible externally. This is bad security practice because all your ports are open to be accessible from anywhere.
+First, you need to enable ufw which blocks all incoming connection by default
+    sudo ufw default deny incoming
+Now, allow all outgoing connections. This is a good baseline for security.
+    sudo ufw default allow outgoing
+It's crucial to allow SSH before enabling the firewall to avoid locking yourself out of the VM.
+    sudo ufw allow ssh   
+If you have enabled port forwarding or you want to add your custom port (optional)
+    sudo ufw allow 2222/tcp
+Now, to allow HTTP and HTTPS
+    sudo ufw allow http         # Allows connections to port 80
+    sudo ufw allow https        # Allows connections to port 443
+Alternatively, for a web server like Nginx or Apache, you can use pre-defined UFW profiles that include both HTTP and HTTPS:
+    sudo ufw allow "Nginx Full"   # For Nginx
+    sudo ufw allow "Apache Full"  # For Apache
+Now, enable UFW. Note that this may disconnect your current SSH session and all will block all incoming requests (port traffic) to your virtual machine and can lock you out if you didn't open port 22.
+    sudo ufw enable
+To check all the active rules, verify the status of UFW 
+    sudo ufw status verbose
+While UFW is the most straightforward for Ubuntu, you also have other commands like iptables, firewalld, GUI Tools (e.g., Gufw) and more. If you have enabled ufw on your host as well, make sure that you allow inbound requests on port 22 on your host machine as well.

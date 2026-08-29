@@ -1,0 +1,117 @@
+// GCP Free Tier
+https://cloud.google.com/free
+
+
+// Pro Tips Before We Deploy
+Pick “us-central1” if we want 100% free VMs (but latency to India will suck).
+Set up budget alerts immediately. Google won’t charge automatically, but better safe than sorry.
+Use MongoDB Atlas — no billing, no nonsense.
+Consider Cloud Run instead of a VM — serverless, free tier generous, runs containerized backend cleanly.
+
+
+// GCP Billing 
+You won’t be auto-charged once your trial ends. However, your resources are marked for deletion and may be lost immediately. Activate your full account anytime during your trial to avoid losing your resources. After activating your full account, you'll pay only for what you use.
+
+
+// GCP Compute Engine (GCE)
+https://cloud.google.com/free/docs/free-cloud-features#free-tier-usage-limits
+Raw virtual machines (VMs), like EC2. Infrastructure-level control (we manage OS, updates). Billed per uptime (24/7 unless we shut it down manually). Always-on, no startup delay. DIY load balancer, DNS, etc. Full control — patching, scaling, monitoring
+
+
+// Google Cloud Run
+Cloud Run is like AWS Lambda + ECS Fargate had a baby. It runs a full HTTP server we define inside a Docker container. Yes — you can host a full Docker container, your entire backend, not just one function. And yes — it’s serverless, scales to zero, and only billed only per-request, per-second billing (only when app runs).
+
+
+// Google Cloud Build (GCB)
+It’s GCP’s CI/CD tool (like GitHub Actions, GitLab CI). It Builds Docker images from your code, Pushes images to Artifact Registry, Deploys to Cloud Run or other GCP services. Think of it as  "A production-grade pipeline to automatically turn your repo into a running container in the cloud." 
+
+
+🔍 When to Use What?
+| Scenario                                    | Use Cloud Run                           | Use GCE            |
+| ------------------------------------------- | --------------------------------------  | ------------------ |
+| REST API / microservice / webhook           | Yes                                     | No                 |
+| Background job (cron + long task)           | No (use Cloud Tasks + GCE or Workflows) | Yes                |
+| Always-on game server or TCP socket app     | No                                      | Yes                |
+| Custom OS/kernel tuning required            | No                                      | Yes                |
+| Billing must be ultra-cheap at low load     | Yes (zero to scale)                     | No (always billed) |
+| Full control over machine (Docker, systemd) | No                                      | Yes                |
+
+
+✅ Why Cloud Run Is Better (in your case)
+We’re building Blogify (a blog app, likely Express/Node + MongoDB). Here’s how Cloud Run wins:
+
+1. Run Any Backend (even Express.js)
+We containerize the app with Docker → Cloud Run hosts it. Looks and feels like a backend server — but Google manages scaling, patching, infra, everything.
+
+2. Insane Free Tier
+    2 million HTTP requests/month
+    360,000 vCPU seconds/month
+    1 GB RAM per container (within limits)
+    Available in India
+    No billing unless explicitly upgraded
+
+3. Auto Scaling
+Zero to N based on traffic. Saves cost, avoids idle VMs.
+
+4. Plays Nice With MongoDB Atlas
+Just connect to the cloud URI like we do in AWS Lambda or EC2.
+
+
+// When Not to Use Cloud Run
+Heavy persistent workloads
+Long-running sockets (though HTTP/2 streaming is supported)
+Hosting MongoDB itself → Use VM if we insist on managing DB infra
+
+
+
+// Next steps
+Option A – One Container for Backend Only
+Host backend API (Node/Express) on Cloud Run → containerized via Docker.
+Frontend hosted statically via Firebase Hosting.
+MongoDB stays on MongoDB Atlas.
+
+Option B – Full-stack Container
+Build React + Express into one Docker image
+Deploy to Cloud Run as single service (backend serves frontend)
+Faster setup, especially if routing is backend-managed (e.g., EJS or React SSR)
+
+You only need:
+Cloud Run (backend container)
+MongoDB Atlas free tier
+Firebase Hosting (optional for frontend)
+
+
+// Database 
+Yes, Atlas Free Tier is hosted remotely (often US or other regions), so expect additional latency (100-200ms typical roundtrip) compared to a local DB. For most apps, this latency is acceptable, but it adds up with every DB call.
+To reduce latency: batch queries, cache aggressively, and minimize DB round trips.
+
+
+// Content Delivery Network (CDN)
+A content delivery network (CDN) is a group of interconnected servers distributed around the world that accelerate the delivery of web content by serving it from locations closer to users. By storing copies of files — a process called caching — CDNs minimize the time it takes for content like web pages, images, and video to reach a user’s device.
+
+
+
+
+
+// So when do we need a load balancer?
+You need it only when one server/process isn’t enough to handle your traffic.
+That happens in two cases:
+1. Multi-Process Scaling (Same VPS)
+    You spin up multiple Node.js processes using something like PM2's cluster mode on the same machine. PM2 becomes the internal load balancer — it spreads load across your machine's CPU cores. This is horizontal scaling within a single VPS.
+
+2. Multi-Server Scaling (Across VPSes)
+    You spin up multiple VPS machines (GCP, AWS, etc.). Use NGINX, HAProxy, or a cloud LB (like AWS ELB) to spread traffic across all of them. This is horizontal scaling across infrastructure.
+
+
+
+// Do I need to spin up another VPS?
+Not unless you're:
+    Getting significant traffic that can't be handled by one VPS
+    Wanting true high availability (HA)
+    Needing to test geographic distribution
+Otherwise, use PM2 cluster mode on your current GCP VPS for now. That gets you multi-core performance already. Then NGINX in front — even if it's just one VPS — gives you a lot of future-proofing.
+Let’s say traffic goes wild tomorrow — then yes, spin up a second VPS, clone the app there, and let NGINX load balance across both. But until then? Stick to:
+    PM2 cluster mode
+    Single GCP VPS
+    NGINX in front
+That’s already production-grade for 90% of early-stage apps.

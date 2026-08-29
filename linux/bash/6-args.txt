@@ -1,0 +1,37 @@
+
+# $ is used to accept the arguemnt while running script
+# $1 is first arguement, $2 is second, ....
+echo "Hello, $1!"
+echo "Second arguement passed was $2"
+
+
+
+
+# file.txt
+# > operator overrides previous contents of the file
+#echo "This is some text " > sample.txt
+
+# use >> operator to append text to a file
+#echo "This text will be appended" >> sample2.txt
+
+# use > operator to redirect output to a file
+echo "Enter a directory to list files. Your output will be inside a file named 'dir.txt' "
+read dir
+ls $dir > dir.txt
+
+
+
+
+
+
+
+# input.txt
+#!/bin/bash
+
+# We can read the user input using the read command.
+echo "What is you're name?"
+read name
+
+echo "User's name is $name"
+
+echo "Look, a swap file is created in real-time!" 
