@@ -1,21 +1,23 @@
-// Linux command usage
-man <command>	            Opens the manual page — detailed explanation, syntax, flags, examples.
-info <command>	            More in-depth than man, sometimes interactive. Shows extended documentation.
-whatis <command>	        Gives a one-line description of what a command does.
-apropos <keyword>	        Searches all manual pages for matching keywords. Useful if the exact command is unknown.
-<command> --help	        Quick reference for command usage & options.
-Note that the number inside the bracket in Linux manual pages, like deluser(8), represents the section of the manual (man) pages where the command or topic is documented. Refer to: https://unix.stackexchange.com/questions/610339/what-is-sections-in-man-pages-in-linux   
+## References
+[Official Ubuntu Documentation](https://help.ubuntu.com)
+[Process lifecycle](https://www.freecodecamp.org/news/learn-linux-for-beginners-book-basic-to-advanced/#heading-84-managing-linux-processes-via-command-line)
+
+
+## Linux command usage
+|Command | Description|
+|-----|-------|
+| man <command>	     |       Opens the manual page — detailed explanation, syntax, flags, examples.|
+| info <command>	     |       More in-depth than man, sometimes interactive. Shows extended documentation.|
+| whatis <command>	     |   Gives a one-line description of what a command does.|
+| apropos <keyword>	     |   Searches all manual pages for matching keywords. Useful if the exact command is unknown.|
+| <command> --help	|        Quick reference for command usage & options.|
+
+> number inside the bracket in Linux manual pages, like deluser(8), represents the section of the manual (man) pages where the command or topic is documented. Refer to: https://unix.stackexchange.com/questions/610339/what-is-sections-in-man-pages-in-linux   
 
 
 
-// References
-Official Ubuntu Documentation: https://help.ubuntu.com
-Process lifecycle: https://www.freecodecamp.org/news/learn-linux-for-beginners-book-basic-to-advanced/#heading-84-managing-linux-processes-via-command-line
-
-
-
-// GNU Project
-GNU stands for GNU's Not Unix—a recursive acronym, classic of hacker humor. Founded by Richard Stallman in 1983, the goal of the GNU Project was to build a free (as in freedom) Unix-like operating system. The GNU Project re-implemented all the core components of Unix, except the kernel like Shell (bash), Core utilities (cp, mv, ls, etc.) → from GNU Coreutils, Compiler (GCC), Debugger (GDB), Make, Autoconf, C Library (glibc)
+## GNU Project
+GNU stands for GNU's Not Unix. Founded by Richard Stallman in 1983, the goal of the GNU Project was to build a free Unix-like operating system. The GNU Project re-implemented all the core components of Unix, except the kernel like shell (`bash`), Core utilities (cp, mv, ls, etc.) → from GNU Coreutils, Compiler (GCC), Debugger (GDB), Make, Autoconf, C Library (glibc)
 All these were free software replacements for proprietary Unix tools. Stallman and the GNU Project tried to build a kernel called GNU Hurd. It failed—complex architecture, slow development. But in 1991, a Finnish student named Linus Torvalds released a Unix-like kernel called Linux. It was fast, simple, monolithic, and it worked.
 
 
@@ -28,6 +30,7 @@ Because the kernel is just one part of an OS. What most people call “Linux” 
     GNU/Linux   – Kernel + system tools/utilities like gcc, bash, ls, cp, mv,etc. but we often just say Linux. It's a Unix-like OS, but not Unix because it wasn’t derived from the original AT&T codebase.
     POSIX       – Set of standards for UNIX-based systems.
 Unix was the OG, POSIX was the rulebook, Linux was the clone that changed the world. Different groups packaged the Linux kernel with software and tools:  Debian, Red Hat, Slackware – early ones. Now we have Ubuntu, Arch, Fedora, Alpine, etc.
+
 
 
 // What is open source ?
@@ -231,3 +234,13 @@ A group is a collection of user accounts that share access and resources. Groups
 // SSH 
 https://www.freecodecamp.org/news/learn-linux-for-beginners-book-basic-to-advanced/#heading-82-connecting-to-remote-servers-via-ssh
 SSH stands for Secure Shell. It is a cryptographic network protocol that allows secure communication between two systems. The default port for SSH is 22. Connection to a server follows a handshake after which the client and server communicate securely with encryption
+
+
+## Linux Installation directories
+When we install applications (like FFmpeg) using apt, they are typically installed across multiple standard system directories — depending on the type of file
+    1. Main Executables (binaries): Installed in /usr/bin/ffmpeg. We can confirm it with `which ffmpeg`
+    2. Libraries (if any): These go to /usr/lib/
+    3. Man Pages (manuals): /usr/share/man/
+    4. Configuration files (if any): Usually placed in /etc/
+    5. Documentation: May be placed in /usr/share/doc/ffmpeg/
+So in general, everything is distributed in standard system locations — nothing goes into a single folder like Windows programs.

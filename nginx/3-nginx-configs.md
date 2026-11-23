@@ -1,8 +1,8 @@
-## Example configurations
+## Nginx configurations
 
 Below example configurations show only server block. The full config looks like
 
-```
+```sh
 events {}
 
 http {
@@ -11,9 +11,9 @@ http {
 
 ```
 
-1. Hosting 2 simple websites `nginx1.test` and `nginx2.test`
+### Hosting 2 simple websites `nginx1.test` and `nginx2.test`
 
-```
+```sh
 server {
     listen 80;
     server_name nginx1.test;
@@ -30,9 +30,9 @@ server {
 }
 ```
 
-2. Serve static files using Nginx
+### Serve static files using Nginx
 
-```
+```sh
 
 include /etc/nginx/mime.types;              # use types present in /etc/nginx directory
 
@@ -45,9 +45,9 @@ server {
 }
 ```
 
-3. Cache static content
+### Cache static content
 
-```
+```sh
 server {
 
     listen 80;
@@ -66,9 +66,9 @@ server {
 }
 ```
 
-4. `try_files` to try for multiple files from `root` directive
+### `try_files` to try for multiple files from `root` directive
 
-```
+```sh
 server {
 
     listen 80;
@@ -84,23 +84,29 @@ server {
 }
 ```
 
-4. Nginx reverse proxy configuration
+### Nginx reverse proxy configuration
 
-```
-server {
-    listen 80;
-    server_name anandshete.dev;
+```sh
+server {     
+    listen 80;                                  # Nginx will handle request from default HTTP port 80 for 0.0.0.0
+    server_name anandshete.dev;                 # Your domain name
 
     location / {
         proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
     }
+
+    # Add your static files configuration here, if required...
 }
-
 ```
 
-5. Nginx Load balancer configuration
+### Nginx Load balancer configuration
 
-```
+```sh
 upstream backend_servers {
     server localhost:3001;
     server localhost:3002;
@@ -118,9 +124,9 @@ server {
 }
 ```
 
-6. Nginx `websocket` location block
+### Nginx `websocket` location block
 
-```
+```sh
     location /socket.io/ {
         proxy_pass http://app2_backend; # Same upstream as your API
 
@@ -138,9 +144,9 @@ server {
     }
 ```
 
-7. Nginx configuration for a `t2.micro` instance
+### Nginx configuration for a `t2.micro` instance
 
-```
+```sh
 upstream app1_backend {
     server 127.0.0.1:3000;
     keepalive 32;                                   # Always keep 32 connections open with backend app
@@ -153,8 +159,9 @@ server {
     # if application processes large videos, images set max payload size to 10 MB instead of default 1MB
     # client_max_body_size 10M;
 
-    # If app uses websockets, add seperate location block
+    # If your app uses websockets, add seperate location block
 
+    # Pass requests starting with /api/v1/ to backend server
     location /api/v1/ {
         proxy_pass http://app1_backend;            # `app1_backend` must be unique accross nginx configs
 

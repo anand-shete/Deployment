@@ -7,30 +7,30 @@
 1. Make sure to clone repository and install dependencies and run the build script to create a dist directory.
 
 ```sh
-    npm run build
+npm run build
 ```
 
 2. Now, we need to serve these static files using Nginx. Below is an example configuration
 
 ```
-    server {
-        listen 443 ssl;
-        server_name blogify.anandshete.dev;
+server {
+   listen 443 ssl;
+   server_name blogify.anandshete.dev;
 
-        # Add/Change the following configurations
-        root /home/anand/Blogify/frontend/dist;
-        index index.html;
+   # Add/Change the following configurations
+   root /home/anand/Blogify/frontend/dist;
+   index index.html;
 
-        location / {
-            try_files $uri $uri/ /index.html;
-        }
-    }
+   location / {
+      try_files $uri $uri/ /index.html;
+   }
+}
 ```
 
 3. Reload the nginx configuration
 
 ```sh
-    sudo nginx -s reload
+sudo nginx -s reload
 ```
 
 4. Test that your files are accessible over HTTP on your desired domain.
@@ -40,13 +40,13 @@
 1. Install Certbot and Nginx plugin
 
 ```sh
-    sudo apt install certbot python3-certbot-nginx
+sudo apt install certbot python3-certbot-nginx
 ```
 
 2. Use certbot to get SSL certifiate for your domain.
 
 ```sh
-    sudo certbot --nginx -d blogify.anandshete.dev
+sudo certbot --nginx -d blogify.anandshete.dev
 ```
 
 > Certbot auto-renews via cron. Zero maintenance needed once set.

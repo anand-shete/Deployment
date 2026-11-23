@@ -1,11 +1,3 @@
-// Default Installation directories
-When we install applications (like FFmpeg) using apt, they are typically installed across multiple standard system directories — depending on the type of file
-    1. Main Executables (binaries): Installed in /usr/bin/ffmpeg. We can confirm it with `which ffmpeg`
-    2. Libraries (if any): These go to /usr/lib/
-    3. Man Pages (manuals): /usr/share/man/
-    4. Configuration files (if any): Usually placed in /etc/
-    5. Documentation: May be placed in /usr/share/doc/ffmpeg/
-So in general, everything is distributed in standard system locations — nothing goes into a single folder like Windows programs.
 
 
 

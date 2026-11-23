@@ -1,6 +1,39 @@
+## Installation
+
+Update the indexes of all the packages locally
+
+```sh
+sudo apt update
+```
+
+Install nginx
+
+```sh
+sudo apt install nginx
+```
+
+> Make sure that ports 80 and 443 are allowed inbound traffic by security policies of your virtual machine.
+
+Verify nginx is enabled on startup and running
+
+```sh
+systemctl status nginx
+```
+
+Go to the IP of your virtual machine, you should see the default nginx welcome page!
+
 # Config files
 
-Nginx main configuration file: `/etc/nginx/nginx.conf`
+| File / Directory              | Description                                  |
+| ----------------------------- | -------------------------------------------- |
+| `/etc/nginx/nginx.conf`       | Nginx main configuration file                |
+| `/var/www/html/`              | Default web root (HTML/static)               |
+| `/var/log/nginx/`             | Logs (access/error)                          |
+| `/etc/nginx/sites-available/` | Virtual host configurations go here          |
+| `/etc/nginx/sites-enabled/`   | Symbolic links that point to sites-available |
+| `/etc/nginx/snippets`         | Reusable configuration chunks                |
+
+> When you add a config file for a domain at `/etc/nginx/sites-available`, you need to add a symbolic link of that in `/etc/nginx/sites-enabled`
 
 # Nginx Directives
 
@@ -77,4 +110,3 @@ Common directives used in location block are:
 ## Debug
 
 - On receiving error eg. `502 Bad Gateway`, check error logs at `/var/log/nginx/error.log`
--

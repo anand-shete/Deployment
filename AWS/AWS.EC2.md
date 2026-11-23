@@ -35,23 +35,11 @@ Your app is now running on localhost
 
 ## Nginx as Reverse Proxy
 
-To setup Nginx as reverse proxy server, refer to [nginx.txt](../Nginx/nginx.txt) line 42.
+To setup Nginx as reverse proxy server, refer to [Nginx as Reverse Proxy Server](../nginx/2-commands.md)
 
-## Adding SSL certificate to domain
+## Add SSL certificate
 
-Install Certbot and Nginx plugin
-
-```sh
-sudo apt install certbot python3-certbot-nginx
-```
-
-Use certbot to get SSL certifiate for your domain.
-
-```sh
-sudo certbot --nginx -d api.blogify.anandshete.dev
-```
-
-> Certbot auto-renews via cron. Zero maintenance needed once set.
+To setup Nginx as reverse proxy server, refer to [Add SSL certificate](../nginx/2-commands.md)
 
 ## Secure Shell Copy (SCP)
 
