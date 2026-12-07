@@ -16,6 +16,7 @@ Commands to log in and manage your local settings.
 | `gcloud config configurations activate [NAME]`                         | Switch to different profile from above list                                                  |
 | `gcloud config set account [ACCOUNT]`                                  | Set a default email configuration                                                            |
 | `gcloud config set project [PROJECT_ID]`                               | Set a default project ID configuration                                                       |
+| `gcloud projects list`                                                 | List all projects of current configuration                                                   |
 
 ## Compute Engine (Virtual Machines)
 

@@ -33,3 +33,13 @@
 ```sh
 ssh -i ~/.ssh/oracle-vm -vvv anand@10.210.33.141
 ```
+
+
+
+
+
+
+## Setup FileZilla
+Edit -> Setting -> SFTP -> Add key file
+Win + R -> sysdm.cpl -> System Properties -> Remote -> Allow remote connection to computer
+File -> Site Manager -> Protocol -> SFTP -> Enter host,port:22, Normal login, username:ubuntu -> Connect
